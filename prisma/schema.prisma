@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String   @unique
+  createdAt DateTime @default(now())
+  messages  MessageLog[]
+}
+
+model Campaign {
+  id        String   @id @default(uuid())
+  name      String
+  message   String
+  minDelay  Int
+  maxDelay  Int
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
+model Fluxo {
+  id        String          @id @default(uuid())
+  nome      String
+  etapas    FluxoEtapa[]
+  execucoes ExecucaoFluxo[]
+}
+
+model FluxoEtapa {
+  id           String @id @default(uuid())
+  ordem        Int
+  mensagem     String
+  delayMinutos Int
+  fluxoId      String
+  fluxo        Fluxo  @relation(fields: [fluxoId], references: [id])
+}
+
+model ExecucaoFluxo {
+  id         String @id @default(uuid())
+  contatoId  String
+  fluxoId    String
+  etapaAtual Int    @default(1)
+  status     String @default("ATIVO")
+  fluxo      Fluxo  @relation(fields: [fluxoId], references: [id])
+}
+
+model MessageLog {
+  id        String   @id @default(uuid())
+  contactId String?
+  contact   Contact? @relation(fields: [contactId], references: [id])
+  phone     String
+  message   String
+  sentAt    DateTime @default(now())
+  status    String
+}

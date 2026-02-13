@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  # Banco de Dados Principal
+  postgres:
+    image: postgres:15-alpine
+    container_name: wpp_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: wpp_flow_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Banco de Dados para a Fila (BullMQ)
+  redis:
+    image: redis:alpine
+    container_name: wpp_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass "redispass"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  redisdata:
